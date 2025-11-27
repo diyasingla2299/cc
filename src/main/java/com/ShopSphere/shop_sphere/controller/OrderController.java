@@ -1,9 +1,12 @@
 package com.ShopSphere.shop_sphere.controller;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ShopSphere.shop_sphere.dto.OrderDto;
+import com.ShopSphere.shop_sphere.dto.ProductDto;
 import com.ShopSphere.shop_sphere.model.Order;
+import com.ShopSphere.shop_sphere.model.Product;
 import com.ShopSphere.shop_sphere.service.OrderService;
 
 
@@ -36,12 +41,13 @@ public class OrderController {
 	
 	private Order dtoToEntity(OrderDto dto) {
 		Order order = new Order();
-	    order.setOrderId(dto.getOrder_id());
-	    order.setUserId(dto.getOrder_id());
+	    //order.setOrderId(dto.getOrder_id());
+		
+	    order.setUserId(dto.getUserId());
 	    order.setTotalAmount(dto.getTotalAmount());
 	    order.setShippingAddress(dto.getShippingAddress());
 	    order.setOrderStatus(dto.getOrderStatus());
-	    order.setPlacedAt(dto.getPlacedAt());
+	    order.setPlacedAt(LocalDateTime.now());
 	    order.setPaymentMethod(dto.getPaymentMethod());
 	    
 	    
@@ -51,8 +57,8 @@ public class OrderController {
 	// EntitytoDto
 	private OrderDto entityToDto(Order order) {
 		OrderDto dto = new OrderDto();
-	   dto.setOrder_id(order.getOrderId());
-	   dto.setUserId(order.getOrderId());
+	  dto.setOrder_id(order.getOrderId());
+	   dto.setUserId(order.getUserId());
 	   dto.setTotalAmount(order.getTotalAmount());
 	   dto.setShippingAddress(order.getShippingAddress());
 	   dto.setOrderStatus(order.getOrderStatus());
@@ -61,7 +67,7 @@ public class OrderController {
 		return dto;
 	}
 	
-	// Get request
+	
 	@PostMapping
 	public ResponseEntity<OrderDto> createOrder(@Valid @RequestBody OrderDto dto){
 		
@@ -79,6 +85,14 @@ public class OrderController {
 	    Order order = orderService.getOrderById(orderId);
 		return ResponseEntity.ok(entityToDto(order));		
 	}
+	@GetMapping
+	public ResponseEntity<List<OrderDto>> getAllOrders() { 
+		
+		List<Order> products= orderService.getAllOrders();
+	    List<OrderDto> dtoList =products.stream().map(this::entityToDto).collect(Collectors.toList());
+
+		return ResponseEntity.ok(dtoList);		
+	}
 	
 	@GetMapping("/user/{userId}")
 	public ResponseEntity<List<OrderDto>> getOrderByUserId(@PathVariable int userId) { 
@@ -90,7 +104,8 @@ public class OrderController {
 	
 	// Put Request
 		@PutMapping("/{id}/status")
-		public ResponseEntity<OrderDto> updateOrderStatus(@PathVariable("id") int orderId, @RequestParam("orderStatus") String orderStatus) {	
+		public ResponseEntity<OrderDto> updateOrderStatus(@PathVariable("id") int orderId, @RequestBody Map<String, String> body) {	
+			String orderStatus = body.get("orderStatus");
 			int rows = orderService.updateOrderStatus(orderId, orderStatus);
 			Order updated = orderService.getOrderById(orderId);
 	        return ResponseEntity.ok(entityToDto(updated));		
@@ -103,7 +118,7 @@ public class OrderController {
 	        return ResponseEntity.ok(entityToDto(updated));		
 		}
 	
-		@PostMapping("{/id}cancel")
+		@PostMapping("/{id}/cancel")
 		public ResponseEntity<OrderDto> cancelOrder(@PathVariable("id") int orderId){
 			Order cancelled = orderService.cancelOrder(orderId);
 			return ResponseEntity.ok(entityToDto(cancelled));
@@ -123,7 +138,18 @@ public class OrderController {
 			return orderService.placeOrder(buyerId, productId);
 		}
 	
-	
+		
+		@GetMapping("/userOrder/{userId}")
+	    public ResponseEntity<?> getOrdersWithItems(@PathVariable int userId) {
+	        List<Map<String, Object>> result = orderService.getOrdersWithItems(userId);
+
+	        if (result.isEmpty()) {
+	            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	                                 .body("No orders found for userId: " + userId);
+	        }
+
+	        return ResponseEntity.ok(result);
+		}
 }
 	
 	

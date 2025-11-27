@@ -14,6 +14,7 @@ public class OrderRowMapper implements RowMapper<Order> {
 	public Order mapRow(ResultSet rs, int rowNum) throws SQLException {
 		
 		Order o = new Order();
+		
 		o.setOrderId(rs.getInt("order_id"));
 		o.setUserId(rs.getInt("user_id"));
 		o.setTotalAmount(rs.getBigDecimal("total_amount"));
@@ -24,6 +25,8 @@ public class OrderRowMapper implements RowMapper<Order> {
 			LocalDateTime placedAt = placed.toLocalDateTime();
 			o.setPlacedAt(placedAt);
             }
+         o.setPaymentMethod(rs.getString("payment_method"));
+         o.setRazorpayOrderId(rs.getString("razorpay_order_id"));
 		
 		return o;
 	}

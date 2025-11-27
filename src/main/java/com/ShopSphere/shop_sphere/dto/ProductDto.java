@@ -17,8 +17,18 @@ public class ProductDto {
 
 
 
-	public ProductDto(Integer product_id, String brand, String description,
-			@NotNull(message = "User Id is required") Integer userId,
+
+
+
+
+
+	
+
+
+
+
+
+	public ProductDto(Integer product_id, @NotNull(message = "User Id is required") Integer userId,
 			@NotNull(message = "Category Id is required") Integer categoryId,
 			@NotBlank(message = "Product name is required") String productName,
 			@NotNull(message = "Product Price is required") @DecimalMin(value = "0.0", message = "Product Price must be >=0.0") BigDecimal productPrice,
@@ -26,11 +36,10 @@ public class ProductDto {
 			@NotNull(message = "Product quantity is required") @Min(value = 1, message = "Product qsuantity must be >=1") int productQuantity,
 			@NotNull(message = "Product average rating is required") @DecimalMin(value = "0.0", message = "Product average rating must be >=0.0") BigDecimal productAvgRating,
 			@NotBlank(message = "Product Description is required") String productDescription,
-			@NotNull(message = "Product Reviews Count is required") @Min(value = 1, message = "Product Reviews Count must be >=1") Integer productReviewsCount) {
+			@NotNull(message = "Product Reviews Count is required") @Min(value = 1, message = "Product Reviews Count must be >=1") Integer productReviewsCount,
+			String brand, String imageUrl) {
 		super();
 		this.product_id = product_id;
-		this.brand = brand;
-		this.description = description;
 		this.userId = userId;
 		this.categoryId = categoryId;
 		this.productName = productName;
@@ -40,16 +49,17 @@ public class ProductDto {
 		this.productAvgRating = productAvgRating;
 		this.productDescription = productDescription;
 		this.productReviewsCount = productReviewsCount;
+		this.brand = brand;
+		this.imageUrl = imageUrl;
 	}
 
 
 
 
 
+	//private String productDescription;
+
 	private Integer product_id;
-	private String brand;
-	private String description;
-		
 		
 		@NotNull(message  = "User Id is required")
 		private Integer userId;
@@ -82,6 +92,10 @@ public class ProductDto {
 		@NotNull(message  = "Product Reviews Count is required")
 		@Min(value = 1,message = "Product Reviews Count must be >=1")
 		private Integer productReviewsCount;
+		
+
+		private String brand;
+		private String imageUrl;
 		
 		
 		
@@ -269,17 +283,29 @@ public class ProductDto {
 
 
 
-		public String getDescription() {
-			return description;
+		public String getImageUrl() {
+			return imageUrl;
 		}
 
 
 
 
 
-		public void setDescription(String description) {
-			this.description = description;
+		public void setImageUrl(String imageUrl) {
+			this.imageUrl = imageUrl;
 		}
+
+
+
+
+
+		
+
+
+
+
+		
+
 
 
 

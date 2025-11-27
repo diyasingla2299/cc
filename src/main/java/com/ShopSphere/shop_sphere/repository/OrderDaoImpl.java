@@ -3,7 +3,9 @@ package com.ShopSphere.shop_sphere.repository;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,7 +14,9 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import com.ShopSphere.shop_sphere.model.Order;
+import com.ShopSphere.shop_sphere.model.Product;
 import com.ShopSphere.shop_sphere.util.OrderRowMapper;
+import com.ShopSphere.shop_sphere.util.ProductRowMapper;
 
 @Repository
 public class OrderDaoImpl implements OrderDao {
@@ -27,8 +31,8 @@ public class OrderDaoImpl implements OrderDao {
 	@Override
 	    public int save(Order order) {    	
 	    	
-	    	 String sql = "INSERT INTO orders (user_id, total_amount, shipping_address, status,placed_at, paymentMethod) " +
-	                "VALUES (?, ?, ?, ?, ?,?)";
+	    	 String sql = "INSERT INTO orders (user_id, total_amount, shipping_address, orderStatus,placed_at, payment_method, razorpay_order_id) " +
+	                "VALUES (?, ?, ?, ?, ?,?,?)";
 	         KeyHolder keyHolder = new GeneratedKeyHolder(); 
 	         jdbcTemplate.update(connection -> {                   
 	            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
@@ -37,10 +41,12 @@ public class OrderDaoImpl implements OrderDao {
 	            ps.setString(3, order.getShippingAddress());
 	            ps.setString(4, order.getOrderStatus());
 	            ps.setTimestamp(5, Timestamp.valueOf(order.getPlacedAt()));
-	           
+	            ps.setString(6, order.getPaymentMethod());
+	            ps.setString(7, order.getRazorpayOrderId());
 	            return ps;
 	            }, keyHolder);   
 	            Number key = keyHolder.getKey();
+	            
 	            if (key != null) {
 	        	   order.setOrderId(key.intValue());
 	            }
@@ -57,6 +63,11 @@ public class OrderDaoImpl implements OrderDao {
 			}
 			return Optional.of(list.get(0));		
 		}
+		@Override
+		public List<Order> getAllOrders() {		
+			String sql = "select * from orders";
+			return jdbcTemplate.query(sql, new OrderRowMapper());	
+		}
 		 //find by user id
 		
 		@Override
@@ -70,7 +81,7 @@ public class OrderDaoImpl implements OrderDao {
        //update status using order id
 		@Override
 		public int updateOrderStatus(int orderId, String orderStatus) {
-			String sql="Update orders SET status =? where order_id=?";
+			String sql="Update orders SET orderStatus =? where order_id=?";
 			return jdbcTemplate.update(sql, orderStatus, orderId);
 		}
 		//update payment status using order id
@@ -93,7 +104,27 @@ public class OrderDaoImpl implements OrderDao {
 			return jdbcTemplate.update(sql,orderId);
 		}
 		
-	
+		@Override
+		public List<Order> findByStatusAndPlacedAtBefore(String status, LocalDateTime cutOffTime){
+			String sql ="Select * from orders where status =? and placed_at < ?";
+			return jdbcTemplate.query( sql,  new OrderRowMapper(), status, Timestamp.valueOf(cutOffTime));
+		}
+		@Override
+		public int updateRazorpayOrderId(int orderId, String razorpayOrderId) {
+			String sql="Update orders set razorpay_order_id =? where order_id =?";
+			return jdbcTemplate.update(sql, razorpayOrderId, orderId);
+		}
+		
+		@Override
+		public List<Map<String, Object>> getOrdersWithItems(int userId) {
+	        String sql = "SELECT o.order_id, o.total_amount, o.shipping_address, " +
+	                     "oi.product_name, oi.quantity, oi.unit_price " +
+	                     "FROM orders o " +
+	                     "INNER JOIN order_items oi ON o.order_id = oi.order_id " +
+	                     "WHERE o.user_id = ?";
+
+	        return jdbcTemplate.queryForList(sql, userId);
+		}
 		
 		
 		

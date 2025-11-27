@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -29,7 +30,7 @@ public class PaymentServiceImpl implements PaymentService{
 	
 	private Payment dtoToModel(PaymentDto dto) {
 	Payment payment = new Payment();
-	payment.setPaymentId(dto.getPayment_id());
+	//payment.setPaymentId(dto.getPayment_id());
 	payment.setOrderId(dto.getOrderId());
 	payment.setUserId(dto.getUserId());
 	payment.setAmount(dto.getAmount());
@@ -185,6 +186,11 @@ private PaymentDto modelToDto(Payment payment) {
 		
 		return getPaymentById(paymentId);
 	}
+
+	@Override
+	public List<Map<String, Object>> getPaymentDetails(int userId) {
+        return paymentDao.getPaymentDetails(userId);
+    }
 	
 	
 	

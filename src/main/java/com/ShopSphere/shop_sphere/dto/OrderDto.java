@@ -15,9 +15,9 @@ public class OrderDto {
 
 
 	public OrderDto(Integer order_id,
-			@NotNull(message = "UserId is required") @Min(value = 1, message = "userId must be >=1") Integer userId,
+			@NotNull(message = "UserId is required") @Min(value = 1, message = "userId must be >= 1") Integer userId,
 			@NotNull(message = "Total Amount is required") @DecimalMin(value = "0.0", message = "Total Amount must be >=0.0") @Digits(integer = 10, fraction = 2, message = "Total Amount must have max 2 decimal places") BigDecimal totalAmount,
-			@NotBlank(message = "Shipping Address is required") @Min(value = 1, message = "userId must be >=1") String shippingAddress,
+			@NotBlank(message = "Shipping Address is required")  String shippingAddress,
 			@NotBlank(message = "Status is required") String orderStatus, LocalDateTime placedAt,
 			String paymentMethod) {
 		super();
@@ -47,7 +47,7 @@ public class OrderDto {
 	private BigDecimal  totalAmount;
 	
 	@NotBlank(message  = "Shipping Address is required")
-	@Min(value = 1,message = "userId must be >=1")
+	
 	private String shippingAddress;
 	
 	@NotBlank(message  = "Status is required")
